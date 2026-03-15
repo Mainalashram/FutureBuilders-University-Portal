@@ -1,0 +1,48 @@
+@import url('https://fonts.googleapis.com/css2?family=libre+Franklin:wght@100&display=swap');
+
+
+.uni-card {
+  border: none;
+  border-radius: 15px;
+  background-color: #f0f0f0;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  transition: transform 1s;
+}
+
+.uni-card:hover {
+  transform: scale(1.05);
+}
+
+.uni-image { 
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+  object-fit: cover;
+}
+
+.uni-name {
+  font-size: 20px;
+  font-weight: bold;
+  margin: 10px;
+}
+
+.uni-foundation {
+  font-size: 16px;
+  color: #888;
+  margin-bottom: 10px;
+}
+
+.uni-link {
+  display: inline-block;
+  padding: 5px 10px;
+  background-color: #007bff;
+  color: #fff;
+  text-decoration: none;
+  border-radius: 5px;
+}
+
+.uni-link:hover {
+  background-color: #0056b3;
+  color: #fff;
+  text-decoration: none;
+}
