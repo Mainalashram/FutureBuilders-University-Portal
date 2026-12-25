@@ -45,7 +45,7 @@ Below is a comparison of how the FutureBuilders Home Page adapts to different sc
 ## ⚙️ Installation & Setup
 1.  **Clone the repository:**
     ```bash
-    git clone [https://github.com/Mainalashram/FutureBuilders-University-Portal.git](https://github.com/Mainalashram/FutureBuilders-University-Portal.git)
+    git clone https://github.com/Mainalashram/FutureBuilders-University-Portal.git
     ```
 2.  **Install dependencies:**
     ```bash
