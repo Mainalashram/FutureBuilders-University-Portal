@@ -2,21 +2,32 @@
 
 namespace Database\Seeders;
 
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // \App\Models\User::factory(10)->create();
+        $this->call([UniversitySeeder::class, ArticleSeeder::class]);
 
-        // \App\Models\User::factory()->create([
-        //     'name' => 'Test User',
-        //     'email' => 'test@example.com',
-        // ]);
+        // Two accounts to try the site with. Their password can be read by everybody here,
+        // so they are made only on the computer of a developer and never on a real server.
+        // حسابان لتجربة الموقع، وكلمة سرهما مكتوبة هنا أمام الجميع
+        // لذلك يُنشآن على حاسوب المطوّر فقط ولا يُنشآن أبدًا على خادم حقيقي
+        if (app()->isLocal()) {
+            foreach (['admin@example.com' => true, 'student@example.com' => false] as $email => $isAdmin) {
+                User::firstWhere('email', $email) ?? User::factory()->create([
+                    'name' => $isAdmin ? 'Sample' : 'Student',
+                    'surname' => $isAdmin ? 'Admin' : 'Example',
+                    'email' => $email,
+                    'password' => 'password',
+                    'birth_date' => null,
+                    'nationality' => null,
+                    'gender' => null,
+                    'is_admin' => $isAdmin,
+                ]);
+            }
+        }
     }
 }

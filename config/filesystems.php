@@ -44,6 +44,18 @@ return [
             'throw' => false,
         ],
 
+        // Logos of universities that an administrator uploads. The folder is public by itself,
+        // so no link has to be made, which is not possible on every disk.
+        // شعارات الجامعات التي يرفعها المدير، والمجلد عام بنفسه
+        // فلا حاجة إلى إنشاء رابط، وهذا لا يعمل على كل الأقراص
+        'uploads' => [
+            'driver' => 'local',
+            'root' => public_path('uploads'),
+            'url' => env('APP_URL').'/uploads',
+            'visibility' => 'public',
+            'throw' => true,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),
