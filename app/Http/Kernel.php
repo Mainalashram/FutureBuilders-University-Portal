@@ -34,7 +34,13 @@ class Kernel extends HttpKernel
             \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
             \Illuminate\Session\Middleware\StartSession::class,
             \Illuminate\View\Middleware\ShareErrorsFromSession::class,
+            // Before the check of the form, so that its error page is in the right language too.
+            // قبل فحص النموذج، لتظهر صفحة خطئه أيضًا باللغة الصحيحة
+            \App\Http\Middleware\SetLocale::class,
             \App\Http\Middleware\VerifyCsrfToken::class,
+            // Ends the open sessions of an account on other computers when its password changes.
+            // ينهي الجلسات المفتوحة للحساب على الحواسيب الأخرى عند تغيير كلمة السر
+            \Illuminate\Session\Middleware\AuthenticateSession::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
         ],
 
