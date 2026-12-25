@@ -3,6 +3,10 @@
 
 define('LARAVEL_START', microtime(true));
 
+// Laravel 10 is written for PHP 8.1 to 8.3. A newer PHP prints notes about its older style above every page.
+// كُتبت هذه النسخة من لارافيل لإصدارات أقدم من اللغة، والإصدارات الأحدث تطبع ملاحظات عن أسلوبها فوق كل صفحة
+error_reporting(E_ALL & ~E_DEPRECATED);
+
 /*
 |--------------------------------------------------------------------------
 | Register The Auto Loader

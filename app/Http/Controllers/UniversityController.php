@@ -2,43 +2,78 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Enums\UniversityType;
+use App\Http\Requests\UniversityRequest;
 use App\Models\University;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class UniversityController extends Controller
 {
-public function index()
-{
-    $universities = University::latest()->get();
-    return view('universities.index', compact('universities'));
-}
-
-    public function create()
+    // Four pages show the same cards: state, private, with YÖS and with SAT. The route says which one it is.
+    // أربع صفحات تعرض البطاقات نفسها، والعنوان يحدد أيها المطلوبة
+    public function index(string $list): View
     {
-        return view('create');
+        $universities = match ($list) {
+            'state' => University::where('type', UniversityType::State),
+            'private' => University::where('type', UniversityType::Private),
+            'yos' => University::where('accepts_yos', true),
+            'sat' => University::where('accepts_sat', true),
+        };
+
+        return view('universities.index', [
+            'list' => $list,
+            'universities' => $universities->orderBy('slug')->paginate(12),
+        ]);
     }
 
-public function store(Request $request)
-{
-    $validatedData = $request->validate([
-        'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-        'university_name' => 'required|string|max:255',
-        'start_of_registration' => 'required|string', 
-        'registration_requirements' => 'required|string',
-        'seat_link' => 'nullable|url',
-        'tuition_fee_link' => 'nullable|url',
-        'required_certificates_link' => 'nullable|url',
-        'registration_link' => 'nullable|url',
-    ]);
-
-    if ($request->hasFile('logo')) {
-        $imageName = time().'.'.$request->logo->extension();
-        $request->logo->move(public_path('images'), $imageName);
-        $validatedData['logo'] = $imageName;
+    public function show(University $university): View
+    {
+        return view('universities.show', ['university' => $university]);
     }
 
-    University::create($validatedData);
+    // Universities that hold or accept the YÖS exam, the next registration first and those without a date last.
+    // الجامعات التي تقبل امتحان اليوس، الأقرب تسجيلًا أولًا ومن لم تعلن موعدًا أخيرًا
+    public function schedule(): View
+    {
+        return view('universities.schedule', [
+            'universities' => University::where('accepts_yos', true)
+                ->orderByRaw('registration_starts_on is null')
+                ->orderBy('registration_starts_on')
+                ->orderBy('slug')
+                ->get(),
+        ]);
+    }
 
-    return redirect()->route('universities.index')->with('success', 'University added successfully!');
-}
+    public function create(): View
+    {
+        return view('universities.form', ['university' => new University]);
+    }
+
+    public function store(UniversityRequest $request): RedirectResponse
+    {
+        $university = University::create($request->details());
+
+        return redirect()->route('universities.show', $university)->with('status', __('site.university.added'));
+    }
+
+    public function edit(University $university): View
+    {
+        return view('universities.form', ['university' => $university]);
+    }
+
+    public function update(UniversityRequest $request, University $university): RedirectResponse
+    {
+        $university->update($request->details());
+
+        return redirect()->route('universities.show', $university)->with('status', __('site.university.changed'));
+    }
+
+    public function destroy(University $university): RedirectResponse
+    {
+        $list = $university->type === UniversityType::Private ? 'universities.private' : 'universities.index';
+        $university->delete();
+
+        return redirect()->route($list)->with('status', __('site.university.deleted'));
+    }
 }
