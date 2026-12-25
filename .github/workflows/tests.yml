@@ -1,0 +1,54 @@
+# GitHub runs these steps after every upload: it checks the style of the code and runs all tests twice,
+# with a small database in the memory and on a real MySQL. On your own computer this file does nothing.
+# ينفّذ جيت هاب هذه الخطوات بعد كل رفع: يفحص شكل الكود ويشغّل كل الاختبارات مرتين
+# مرة بقاعدة صغيرة في الذاكرة ومرة على قاعدة بيانات حقيقية، وعلى جهازك لا يعمل هذا الملف شيئًا
+
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: portal_tests
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: fileinfo, intl, pdo_mysql, pdo_sqlite
+          coverage: none
+
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: cp .env.example .env && php artisan key:generate
+      - run: vendor/bin/pint --test
+      - run: php artisan test
+      - run: php artisan test
+        env:
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: portal_tests
+          DB_USERNAME: root
+          DB_PASSWORD: ''
